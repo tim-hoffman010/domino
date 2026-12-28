@@ -34,4 +34,4 @@ client = OpenAI()
 
 ## Dependencies
 
-The project supports Python 3.9 or later. Use `uv add` for runtime packages and `uv add --dev` for notebook tools. Commit both `pyproject.toml` and `uv.lock` after changes.
+The project supports Python 3.12 or later. Use `uv add` for runtime packages and `uv add --dev` for notebook tools. Commit both `pyproject.toml` and `uv.lock` after changes.
