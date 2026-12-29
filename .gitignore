@@ -5,3 +5,6 @@ __pycache__/
 .ipynb_checkpoints/
 .env.*
 !.env.example
+
+domino/ui/node_modules/
+domino/ui/dist/

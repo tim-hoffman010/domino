@@ -1,37 +1,33 @@
 # Domino
 
-A Python workspace for OpenAI experiments in JupyterLab or VS Code.
+Enter an event to explore its market effects. If you include a proposed market outcome, Domino automatically tests that hypothesis. Compare how causal chains differ across regimes.
 
-## Get started
+## Run locally
 
-Install [uv](https://docs.astral.sh/uv/) and run these commands from the repository root.
+Use Python 3.12+, uv, and Node.js 22.16+ with npm. From the repository root run
 
 ```sh
 uv sync --locked
-cp .env.example .env
-uv run jupyter lab
+npm --prefix domino/ui ci
+npm --prefix domino/ui run build
+uv run python -m domino.ui
 ```
 
-Before making API calls, set `OPENAI_API_KEY` in your local `.env`. Git ignores that file. In VS Code, select the Python interpreter in `.venv` as the notebook kernel.
+Open [Domino](http://127.0.0.1:8765). To run analyses, set `OPENAI_API_KEY` in the repository's ignored `.env` file and restart the server. The app generates examples in one paid request per day while the server is running. Each submitted analysis makes additional paid requests.
 
-## Try a notebook cell
+See [UI development](domino/ui/README.md) for browser builds and tests.
+
+## Use in Python
+
+Select the project's Python environment or run `uv run jupyter lab`. With an API key configured, try
 
 ```python
-from domino.utils import calculate
+from domino import get_event, get_market, discover_regimes
 
-assert calculate(2, 3) == 5
+event = get_event("The Strait of Hormuz reopens")
+market = get_market(event)
+if market.instruments:
+    print(discover_regimes(event, market))
 ```
 
-Once your key is configured, initialize the client from a notebook in the repository root.
-
-```python
-from dotenv import load_dotenv
-from openai import OpenAI
-
-load_dotenv(".env")
-client = OpenAI()
-```
-
-## Dependencies
-
-The project supports Python 3.12 or later. Use `uv add` for runtime packages and `uv add --dev` for notebook tools. Commit both `pyproject.toml` and `uv.lock` after changes.
+Run `uv run python -m unittest discover -s tests` to test the local API without calling OpenAI.

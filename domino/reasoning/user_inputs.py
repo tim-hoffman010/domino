@@ -1,4 +1,5 @@
-from domino.interface.llm import Event, Events, query
+from domino.interface.data_structures import Event, Events
+from domino.interface.llm import query
 from domino.reasoning.prompts import ANALYST_ROLE, EVENT_FORMAT, EVENT_GUIDELINES
 
 def get_event(input):

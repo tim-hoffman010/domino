@@ -19,3 +19,5 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = ""
+source-exclude = ["domino/ui/node_modules"]
+wheel-exclude = ["domino/ui/src", "domino/ui/*.js", "domino/ui/*.json", "domino/ui/index.html"]
