@@ -1,7 +1,7 @@
-"""Serve the local UI and run the same analysis pipeline as the notebook."""
+"""Serve the UI locally or on Vercel and run the same analysis pipeline as the notebook."""
 
 import json
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from openai import AuthenticationError, RateLimitError
@@ -35,9 +35,12 @@ def analyze(text, investor_profile=None):
     }
 
 
-class Handler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(DIST), **kwargs)
+class ApiHandler(BaseHTTPRequestHandler):
+    endpoint = None
+
+    def allowed_origin(self):
+        host = self.headers.get("Host")
+        return bool(host) and self.headers.get("Origin") == f"https://{host}"
 
     def reply(self, status, data):
         body = json.dumps(data).encode()
@@ -49,14 +52,13 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
-        if self.path not in ("/api/analyze", "/api/examples"):
+        endpoint = self.endpoint or self.path
+        if endpoint not in ("/api/analyze", "/api/examples"):
             return self.reply(404, {"error": "Unknown endpoint."})
-        host = self.headers.get("Host")
-        port = self.server.server_port
-        if host not in (f"localhost:{port}", f"127.0.0.1:{port}") or self.headers.get("Origin") != f"http://{host}":
-            return self.reply(403, {"error": "Open Domino from the local server."})
+        if not self.allowed_origin():
+            return self.reply(403, {"error": "Submit your request from the Domino app."})
 
-        if self.path == "/api/examples":
+        if endpoint == "/api/examples":
             if llm.CLIENT is None:
                 return self.reply(200, [])
             try:
@@ -82,17 +84,27 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(400, {"error": "Enter an investor profile of up to 2,000 characters."})
 
         if llm.CLIENT is None:
-            return self.reply(503, {"error": "Set OPENAI_API_KEY in the repository .env and restart Domino."})
+            return self.reply(503, {"error": "Domino needs an OpenAI API key. Set OPENAI_API_KEY on the server."})
         try:
             result = analyze(text, profile.strip())
         except AuthenticationError:
-            return self.reply(502, {"error": "Check OPENAI_API_KEY in the repository .env and restart Domino."})
+            return self.reply(502, {"error": "Check the OpenAI API key on the server."})
         except RateLimitError:
             return self.reply(429, {"error": "API limit reached. Check your quota or try again later."})
         except Exception as exc:
             self.log_error("Analysis failed: %s", type(exc).__name__)
-            return self.reply(502, {"error": "Analysis could not finish. Check the local server log before retrying."})
+            return self.reply(502, {"error": "Analysis could not finish. Check the server log before retrying."})
         self.reply(200, result)
+
+
+class Handler(SimpleHTTPRequestHandler, ApiHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(DIST), **kwargs)
+
+    def allowed_origin(self):
+        host = self.headers.get("Host")
+        port = self.server.server_port
+        return host in (f"localhost:{port}", f"127.0.0.1:{port}") and self.headers.get("Origin") == f"http://{host}"
 
 
 def main():

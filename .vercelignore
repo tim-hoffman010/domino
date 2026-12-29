@@ -1,0 +1,14 @@
+.env*
+.venv/
+.vscode/
+.git/
+**/__pycache__/
+**/*.pyc
+**/*.ipynb
+**/.ipynb_checkpoints/
+**/node_modules/
+domino/ui/dist/
+domino/ui/fixture.js
+domino/ui/smoke.test.js
+tests/
+serve.py

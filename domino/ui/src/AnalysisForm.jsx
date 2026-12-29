@@ -20,14 +20,15 @@ export default function AnalysisForm({ close, complete, examples, profile, setPr
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: text.trim(), investor_profile: investorProfile }),
       })
+      if (response.status === 504) throw Error('Analysis timed out. Try a narrower scenario.')
       if (!response.headers.get('content-type')?.includes('application/json')) {
-        throw Error('Unexpected server response. Open the app at http://127.0.0.1:8765.')
+        throw Error('Unexpected server response. Refresh the page and try again.')
       }
       const data = await response.json()
       if (!response.ok) throw Error(data.error)
       complete(data)
     } catch (err) {
-      setError(err.message || 'Could not reach the local server.')
+      setError(err.message || 'Could not reach the server.')
       setBusy(false)
     }
   }
@@ -41,7 +42,7 @@ export default function AnalysisForm({ close, complete, examples, profile, setPr
           </button>
         </div>
       ) : (
-        <h1>What could move markets next?</h1>
+        <h1>What could move markets?</h1>
       )}
       <div className="analysis-fields">
         <div className="prompt">

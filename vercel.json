@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm --prefix domino/ui ci --include=dev",
+  "buildCommand": "npm --prefix domino/ui run build",
+  "outputDirectory": "domino/ui/dist",
+  "functions": {
+    "api/analyze.py": { "maxDuration": 300 },
+    "api/examples.py": { "maxDuration": 30 }
+  }
+}

@@ -31,6 +31,7 @@ globalThis.fetch = async (url, options) => {
 }
 await import('./dist' + find('script').getAttribute('src'))
 await delay(100)
+assert.equal(find('h1').textContent, 'What could move markets?')
 assert.equal(find('textarea').value, '')
 assert.equal(find('form .primary').disabled, true)
 assert.equal(find('.node'), null)
@@ -103,6 +104,14 @@ await click('.type2')
 assert.match(find('article').textContent, /Oil prices hold firm/)
 await click('.compare')
 assert.equal(document.querySelectorAll('.comparison section').length, 3)
+const outcomes = example.regimes.flatMap((regime) => regime.paths.map((path) => path.at(-1)))
+assert.deepEqual(
+  Array.from(document.querySelectorAll('.comparison button strong'), (el) => el.textContent),
+  outcomes.map((outcome) => outcome.name),
+)
+for (const outcome of outcomes) {
+  assert.ok(!find('.comparison').textContent.includes(outcome.description))
+}
 assert.match(find('.comparison section:nth-child(2) .via').textContent, /Convoys constrain flow/)
 await click('.compare')
 await click('nav button:nth-of-type(3)')
@@ -111,6 +120,7 @@ await click('.compare')
 await click('.comparison section:nth-child(2) button:last-child')
 checkRegime(1)
 assert.match(find('article').textContent, /Freight rates stay elevated/)
+assert.equal(find('article p').textContent, example.regimes[1].paths[1].at(-1).description)
 assert.equal(find('article button'), null)
 await click('.type0')
 assert.equal(find('article h2').textContent, example.event.name)

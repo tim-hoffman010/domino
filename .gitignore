@@ -8,3 +8,4 @@ __pycache__/
 
 domino/ui/node_modules/
 domino/ui/dist/
+.vercel/

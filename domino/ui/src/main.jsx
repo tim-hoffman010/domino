@@ -42,7 +42,6 @@ function Comparison({ data, openChain }) {
                 </span>
               ))}
               <strong>{path.at(-1).name}</strong>
-              <span>{path.at(-1).description}</span>
               <span className="inspect">
                 Inspect chain <ArrowUpRight />
               </span>

@@ -126,6 +126,37 @@ class AppTests(unittest.TestCase):
             self.assertEqual(set(json.loads(query.call_args.args[0])["markets"]),
                              {"geopolitics", "fed", "earnings"})
 
+    def test_hosted_api_requires_matching_https_origin(self):
+        from api.analyze import handler
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), handler) as http:
+            thread = Thread(target=http.serve_forever, daemon=True)
+            thread.start()
+            try:
+                client = HTTPConnection("127.0.0.1", http.server_port, timeout=3)
+                with (
+                    patch.object(server.llm, "CLIENT", object()),
+                    patch.object(server, "analyze", return_value={"regimes": []}) as analyze,
+                ):
+                    for origin, expected in [
+                        ("https://example.org", 403),
+                        ("http://domino.example", 403),
+                        ("https://domino.example", 200),
+                    ]:
+                        client.request(
+                            "POST", "/api/analyze",
+                            json.dumps({"text": "Test", "investor_profile": "Beginner"}),
+                            {"Host": "domino.example", "Origin": origin,
+                             "Content-Type": "application/json"},
+                        )
+                        response = client.getresponse()
+                        response.read()
+                        self.assertEqual(response.status, expected)
+                    analyze.assert_called_once_with("Test", "Beginner")
+            finally:
+                http.shutdown()
+                thread.join()
+
     def test_local_api(self):
         with ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as http:
             thread = Thread(target=http.serve_forever, daemon=True)
