@@ -1,8 +1,7 @@
 from textwrap import fill
-from hashlib import sha256
 
 from openai import OpenAI
-from pydantic import BaseModel, computed_field, field_validator
+from pydantic import BaseModel, Field
 
 
 CLIENT = OpenAI()
@@ -32,13 +31,10 @@ class Event(BaseModel):
     name: str
     description: str
 
-    @computed_field
-    @property
-    def id(self) -> str:
-        return sha256((self.name + self.description).encode("utf-8")).hexdigest()
-
     def __repr__(self) -> str:
         return fill(f"{self.name}: {self.description}", width=80)
+
+    __str__ = __repr__
 
 
 class Events(BaseModel):
@@ -47,6 +43,8 @@ class Events(BaseModel):
     def __repr__(self) -> str:
         return "\n\n".join(map(repr, self.events)) or "No events found."
 
+    __str__ = __repr__
+
 
 class Instrument(BaseModel):
     name: str
@@ -54,12 +52,16 @@ class Instrument(BaseModel):
     def __repr__(self) -> str:
         return fill(self.name, width=80)
 
+    __str__ = __repr__
+
 
 class Market(BaseModel):
-    instruments: list[Instrument]
+    instruments: list[Instrument] = Field(max_length=2)
 
     def __repr__(self) -> str:
         return "\n\n".join(map(repr, self.instruments)) or "No instruments found."
+
+    __str__ = __repr__
 
 
 class Regime(BaseModel):
@@ -73,7 +75,7 @@ class Regime(BaseModel):
 
 
 class Regimes(BaseModel):
-    regimes: list[Regime]
+    regimes: list[Regime] = Field(max_length=3)
 
     def __repr__(self) -> str:
         return "\n\n".join(map(repr, self.regimes)) or "No distinct regimes found."

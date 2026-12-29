@@ -35,24 +35,46 @@ Favor familiar products for beginners and consider specialized products only
 when permitted and appropriate. Rank by relevance and keep simple products eligible.
 Consider derivatives for experienced investors subject to explicit access limits.
 Represent a multi-leg exposure as one instrument naming all required legs.
-Apply the independence filter to whole exposures, never to their constituent legs.
 Use each product's real name and symbol, including contract maturity when relevant.
-Group candidates by the primary economic driver of their response to this event.
-Keep only the most direct eligible product per driver. Compare every remaining
-pair and remove the weaker match if both would likely move together or inversely
-for the same reason, even across different benchmarks, sectors or product types.
+Identify distinct financial variables before choosing products. Keep one direct
+eligible product per variable. Treat alternative trackers, contract maturities
+and regional benchmarks as substitutes unless the distinction matters to the
+question. A price level and a curve slope are distinct variables.
+Keep distinct variables even when they share a driver. Do not assume a regime,
+predict co-movement or filter by correlation.
 Exclude generic price labels, nontradable benchmarks, invented tickers and duplicates.
 Omit predictions, explanations and recommendations. An empty list is valid."""
 
 
-REGIME_DISCOVERY = """Describe distinct, plausible states of the world in which
-the same initiating event occurs. Hold all facts specified in the event fixed.
-Use the supplied instruments only to select relevant contextual distinctions.
+REGIME_DISCOVERY = """Identify up to three distinct, plausible macroeconomic or
+geopolitical contexts in which the initiating event occurs. Hold the event fixed.
 
-Each regime is a snapshot at the time of the event. Give it a short neutral
-name and one or two sentences describing concrete, observable conditions
-already in place. Treat these conditions as hypothetical.
+First consider the broader world without reference to the supplied instruments.
+Focus on prevailing conditions such as international relations, conflict,
+economic growth or monetary policy. Choose the distinctions most relevant to
+the event. Use the market only to break ties between equally relevant contexts.
 
-Exclude subsequent events, causal links, market predictions, trades and
-probability estimates. Do not define a regime by an instrument's performance.
-Merge equivalent snapshots. Return an empty list if no meaningful contrast exists."""
+Each regime should still make sense if the instruments were removed. Exclude
+instrument-specific details, sector mechanics, positioning and price behavior.
+Give each regime a neutral title and one concise sentence describing observable
+conditions already in place when the event occurs. Do not predict subsequent
+events, explain causal chains or assign probabilities.
+
+Merge similar contexts. Return fewer than three when appropriate, or an empty
+list if no meaningful contrast exists."""
+
+
+CHAIN_BUILDING = """Assume the initiating event occurs under the supplied regime.
+Treat the outcome as a hypothesis. First assess whether the event makes that
+specific outcome reasonably likely under these conditions. Weigh opposing
+forces and respect the stated instruments, directions, magnitude and timeframe.
+
+Return an empty events list if the outcome is unlikely, the causal connection
+is weak, or the path requires an unrelated shock or a change of regime.
+Do not force a story just because the outcome is possible.
+
+Otherwise return the shortest credible causal sequence in the events list.
+Start with the supplied event and end with the supplied outcome, copying both
+unchanged. For a direct link, return just those two events. For each intermediate
+step, name an observable change and explain briefly why the preceding event
+causes it in this regime. Avoid repetition and invented facts."""

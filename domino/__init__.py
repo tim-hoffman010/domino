@@ -7,6 +7,7 @@ if (_ROOT / "pyproject.toml").is_file():
     load_dotenv(_ROOT / ".env", override=True)
 
 from .reasoning import (
+    build_chain,
     discover_regimes,
     get_cause_effect,
     get_event,
@@ -15,6 +16,7 @@ from .reasoning import (
 )
 
 __all__ = [
+    "build_chain",
     "discover_regimes",
     "get_cause_effect",
     "get_event",
