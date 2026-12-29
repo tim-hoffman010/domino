@@ -14,9 +14,11 @@ from .reasoning import (
     get_market,
     get_market_outcomes,
 )
+from .utils import build_chains
 
 __all__ = [
     "build_chain",
+    "build_chains",
     "discover_regimes",
     "get_cause_effect",
     "get_event",

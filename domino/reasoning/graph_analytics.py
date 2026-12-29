@@ -30,3 +30,5 @@ def build_chain(event, outcome, regime):
     if len(result.events) < 2:
         raise ValueError("A causal chain must include both endpoints.")
     return result
+
+

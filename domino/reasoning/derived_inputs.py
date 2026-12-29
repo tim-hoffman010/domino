@@ -1,14 +1,8 @@
 import json
 
-from pydantic import Field
-
 from domino.interface import llm
-from domino.interface.llm import Event, Events, Instrument, Market, query
+from domino.interface.llm import Event, Events, Market, query
 from domino.reasoning.prompts import ANALYST_ROLE, MARKET_GUIDELINES
-
-
-class _ValidationMarket(Market):
-    instruments: list[Instrument] = Field(max_length=1)
 
 
 def get_market(event, effect=None):
@@ -17,11 +11,9 @@ def get_market(event, effect=None):
         "investor_profile": llm.INVESTOR_PROFILE,
     }
     if effect is None:
-        schema = Market
         task = "Select up to two material exposures to the event. Return fewer when appropriate."
     else:
         payload["effect"] = effect.model_dump()
-        schema = _ValidationMarket
         task = """Select at most one instrument matching the effect's exact metric.
         Choose the best eligible benchmark without listing alternatives.
         Return an empty list if no credible match exists. For a curve or spread,
@@ -31,7 +23,10 @@ def get_market(event, effect=None):
         relative tenors if unspecified."""
 
     developer = f"{ANALYST_ROLE}\n\n{task}\n\n{MARKET_GUIDELINES}"
-    return query(json.dumps(payload), developer, schema)
+    market = query(json.dumps(payload), developer, Market)
+    if effect is not None and len(market.instruments) > 1:
+        raise ValueError("Validation requires at most one instrument.")
+    return market
 
 
 def get_market_outcomes(market: Market, hypothesis: Event | None = None) -> Events:

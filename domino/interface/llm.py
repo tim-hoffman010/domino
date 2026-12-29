@@ -64,7 +64,7 @@ class Market(BaseModel):
     __str__ = __repr__
 
 
-class Regime(BaseModel):
+class Regime(BaseModel, frozen=True):
     name: str
     description: str
 
