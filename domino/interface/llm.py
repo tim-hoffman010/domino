@@ -8,7 +8,6 @@ MODEL = "gpt-6.2-sol"
 INVESTOR_PROFILE = "Intermediate investor"
 
 
-
 def query(user, developer=None, text_format=None, model=None):
     model = model or MODEL
     if CLIENT is None:
