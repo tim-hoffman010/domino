@@ -4,7 +4,7 @@ from openai import OpenAI
 
 
 CLIENT = OpenAI() if os.getenv("OPENAI_API_KEY") else None
-MODEL = "gpt-5.4"
+MODEL = "gpt-6.2-sol"
 INVESTOR_PROFILE = "Intermediate investor"
 
 
